@@ -1,0 +1,16 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "android-analyzer"
+version = "1.0.0"
+description = "Static analyzer for Android .apk, native .so and shell .sh files"
+requires-python = ">=3.9"
+dependencies = ["pyelftools>=0.31", "androguard>=4.1", "cryptography>=42"]
+
+[project.scripts]
+android-analyzer = "android_analyzer.cli:main"
+
+[tool.setuptools]
+packages = ["android_analyzer"]
