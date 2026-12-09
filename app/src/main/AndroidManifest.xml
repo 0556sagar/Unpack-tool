@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+
+    <!-- Needed to list every installed app in "Installed apps". -->
+    <uses-permission
+        android:name="android.permission.QUERY_ALL_PACKAGES"
+        tools:ignore="QueryAllPackagesPermission" />
+
+    <application
+        android:allowBackup="false"
+        android:icon="@mipmap/ic_launcher"
+        android:roundIcon="@mipmap/ic_launcher_round"
+        android:label="Source Peek"
+        android:largeHeap="true"
+        android:supportsRtl="true"
+        android:theme="@style/AppTheme">
+
+        <activity
+            android:name=".MainActivity"
+            android:exported="true"
+            android:launchMode="singleTop">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+
+            <!-- "Open with" for APK / ELF / script files by MIME type -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="content" />
+                <data android:scheme="file" />
+                <data android:mimeType="application/vnd.android.package-archive" />
+                <data android:mimeType="application/x-sharedlib" />
+                <data android:mimeType="application/x-executable" />
+                <data android:mimeType="application/java-archive" />
+                <data android:mimeType="text/x-shellscript" />
+                <data android:mimeType="application/x-sh" />
+            </intent-filter>
+
+            <!-- "Open with" by file extension when the MIME type is generic -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="content" />
+                <data android:scheme="file" />
+                <data android:host="*" />
+                <data android:mimeType="*/*" />
+                <data android:pathPattern=".*\\.sh" />
+                <data android:pathPattern=".*\\.so" />
+                <data android:pathPattern=".*\\.dex" />
+                <data android:pathPattern=".*\\.apk" />
+            </intent-filter>
+        </activity>
+
+        <activity android:name=".ExplorerActivity" android:exported="false" />
+        <activity android:name=".DexListActivity" android:exported="false" />
+        <activity android:name=".ViewerActivity" android:exported="false" />
+        <activity android:name=".AppsActivity" android:exported="false" />
+    </application>
+</manifest>
