@@ -43,13 +43,13 @@ public class MainActivity extends Activity {
         root.addView(logo);
         TextView name = UiKit.bold(this, "Source Peek", 30, UiKit.TEXT);
         root.addView(name);
-        TextView sub = UiKit.tv(this, "Open an APK, .so or .sh and read what is inside: manifest, smali code, native symbols, scripts, raw hex.", 14, UiKit.MUTED);
+        TextView sub = UiKit.tv(this, "Open an APK, .so or .sh and read what is inside: decompiled Java, smali, manifest, native symbols, scripts, raw hex.", 14, UiKit.MUTED);
         sub.setPadding(0, UiKit.dp(this, 6), 0, UiKit.dp(this, 22));
         root.addView(sub);
 
         root.addView(bigCard("Open a file", "Pick an .apk, .so, .sh, .dex or any file", UiKit.ACCENT, v -> pick()));
         root.addView(spacer(12));
-        root.addView(bigCard("Installed apps", "Read the code of any app on this phone", UiKit.CYAN,
+        root.addView(bigCard("Installed apps", "Decompile any app on this phone", UiKit.CYAN,
                 v -> startActivity(new Intent(this, AppsActivity.class))));
 
         busy = UiKit.mono(this, "", 13, UiKit.ACCENT);

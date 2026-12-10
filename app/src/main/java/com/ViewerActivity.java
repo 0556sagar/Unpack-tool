@@ -81,7 +81,7 @@ public class ViewerActivity extends Activity {
     private String kind, path, entry, title, cls;
     private LinearLayout topBar, tabRow, findBar;
     private ListView list;
-    private TextView progress, findStatus;
+    private TextView progress, findStatus, statusBar;
     private EditText findInput;
     private FrameLayout body;
     private final List<Tab> tabs = new ArrayList<>();
@@ -150,6 +150,11 @@ public class ViewerActivity extends Activity {
         progress = UiKit.mono(this, "Loading…", 13, UiKit.MUTED);
         body.addView(progress, new FrameLayout.LayoutParams(-2, -2, Gravity.CENTER));
         root.addView(body, new LinearLayout.LayoutParams(-1, 0, 1f));
+
+        statusBar = UiKit.mono(this, "", 11, UiKit.MUTED);
+        statusBar.setBackgroundColor(UiKit.PANEL);
+        statusBar.setPadding(UiKit.dp(this, 14), UiKit.dp(this, 5), UiKit.dp(this, 14), UiKit.dp(this, 5));
+        root.addView(statusBar, UiKit.lp(-1, -2));
 
         findBar = new LinearLayout(this);
         findBar.setOrientation(LinearLayout.HORIZONTAL);
@@ -224,6 +229,22 @@ public class ViewerActivity extends Activity {
         }).start();
     }
 
+    /** Java source from jadx; on failure returns an explanatory comment so the tab is never blank. */
+    private String decompile(String dotted) {
+        long t = System.currentTimeMillis();
+        try {
+            AppLog.add("Decompiling " + dotted + " …");
+            String code = JadxBridge.decompile(path, dotted);
+            AppLog.add("Decompiled " + dotted + " in " + (System.currentTimeMillis() - t) + " ms");
+            return code;
+        } catch (Throwable e) {
+            AppLog.error("decompile " + dotted, e);
+            return "/* Could not decompile this class with " + JadxBridge.engineInfo() + ":\n * "
+                    + e.getClass().getSimpleName() + ": " + e.getMessage()
+                    + "\n *\n * The Smali tab still shows the exact bytecode.\n * Details are on the project's Log tab. */\n";
+        }
+    }
+
     private String simpleName() {
         String n = entry != null ? entry : title;
         int s = n.lastIndexOf('/');
@@ -238,6 +259,19 @@ public class ViewerActivity extends Activity {
                     try (ZipFile z = new ZipFile(f)) {
                         return new LineSource.ListSource(ApkTools.overview(f, z));
                     }
+                }));
+                break;
+            }
+            case "java": {
+                final String dotted = DexFile.pretty(cls);
+                if (JadxBridge.available()) {
+                    tabs.add(new Tab("Java", Highlighter.JAVA, () -> LineSource.ListSource.ofText(decompile(dotted))));
+                }
+                tabs.add(new Tab("Smali", Highlighter.SMALI, () -> {
+                    DexFile d = DexCache.get(path, entry);
+                    int idx = d.findClass(cls);
+                    if (idx < 0) throw new IOException("class not found: " + cls);
+                    return LineSource.ListSource.ofText(Smali.disassembleClass(d, idx));
                 }));
                 break;
             }
@@ -329,7 +363,7 @@ public class ViewerActivity extends Activity {
         progress.setTextColor(UiKit.MUTED);
         progress.setVisibility(View.VISIBLE);
         adapter.set(new LineSource.ListSource(new ArrayList<String>()), Highlighter.PLAIN);
-        new Thread(() -> {
+        new Thread(null, () -> {
             try {
                 final LineSource s = tab.loader.load();
                 tab.cached = s;
@@ -343,7 +377,7 @@ public class ViewerActivity extends Activity {
                     progress.setTextColor(UiKit.DANGER);
                 });
             }
-        }).start();
+        }, "loader", 128L << 20).start();   // big stack: jadx recurses deeply
     }
 
     private void apply(Tab tab, LineSource s) {
@@ -351,6 +385,8 @@ public class ViewerActivity extends Activity {
         progress.setVisibility(s.count() == 0 ? View.VISIBLE : View.GONE);
         if (s.count() == 0) progress.setText("(empty)");
         UiKit.setSubtitle(topBar, (entry != null ? entry : kind) + " · " + String.format("%,d", s.count()) + " lines");
+        statusBar.setText(Highlighter.langName(tab.lang) + "  ·  UTF-8  ·  " + String.format("%,d", s.count()) + " lines"
+                + (data != null ? "  ·  " + AssetsView.human(data.length) : ""));
         list.setSelection(0);
     }
 

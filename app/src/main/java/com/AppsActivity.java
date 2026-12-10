@@ -90,8 +90,9 @@ public class AppsActivity extends Activity {
                 UiKit.toast(this, "This APK is not readable on this device");
                 return;
             }
-            startActivity(new android.content.Intent(this, ExplorerActivity.class)
-                    .putExtra(ExplorerActivity.X_PATH, a.apk).putExtra(ExplorerActivity.X_TITLE, a.label));
+            startActivity(new android.content.Intent(this, ProjectActivity.class)
+                    .putExtra(ProjectActivity.X_PATH, a.apk).putExtra(ProjectActivity.X_TITLE, a.label)
+                    .putExtra(ProjectActivity.X_ZIP, true));
         });
         root.addView(list, new LinearLayout.LayoutParams(-1, 0, 1f));
         setContentView(root);
@@ -180,7 +181,7 @@ public class AppsActivity extends Activity {
             icon.setImageDrawable(a.icon);
             name.setText(a.label);
             pkg.setText(a.pkg);
-            size.setText(ExplorerActivity.human(a.size));
+            size.setText(AssetsView.human(a.size));
             return row;
         }
     }

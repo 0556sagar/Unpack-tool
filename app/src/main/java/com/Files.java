@@ -115,12 +115,14 @@ final class Files {
             String path = f.getAbsolutePath();
             switch (kind) {
                 case "zip":
-                    a.startActivity(new Intent(a, ExplorerActivity.class)
-                            .putExtra(ExplorerActivity.X_PATH, path).putExtra(ExplorerActivity.X_TITLE, name));
+                    a.startActivity(new Intent(a, ProjectActivity.class)
+                            .putExtra(ProjectActivity.X_PATH, path).putExtra(ProjectActivity.X_TITLE, name)
+                            .putExtra(ProjectActivity.X_ZIP, true));
                     break;
                 case "dex":
-                    a.startActivity(new Intent(a, DexListActivity.class)
-                            .putExtra(DexListActivity.X_PATH, path).putExtra(DexListActivity.X_TITLE, name));
+                    a.startActivity(new Intent(a, ProjectActivity.class)
+                            .putExtra(ProjectActivity.X_PATH, path).putExtra(ProjectActivity.X_TITLE, name)
+                            .putExtra(ProjectActivity.X_ZIP, false));
                     break;
                 case "elf":
                     ViewerActivity.start(a, "elf", path, null, name, null);
