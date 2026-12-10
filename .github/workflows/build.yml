@@ -3,7 +3,7 @@ name: Build APK
 on:
   push:
     branches: [ main ]
-    tags: [ 'v*' ]        # pushing a tag like v1.0 publishes a GitHub Release with the APK
+    tags: [ 'v*' ]        # pushing a tag like v1.1 publishes a GitHub Release with the APK
   workflow_dispatch:
 
 permissions:
@@ -22,8 +22,20 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.9'
-      - name: Build Debug APK
-        run: gradle assembleDebug --stacktrace
+
+      # 1) full build, with the jadx Java decompiler
+      - name: Build with jadx
+        id: full
+        continue-on-error: true
+        run: gradle assembleDebug --stacktrace -Pjadx=true
+
+      # 2) if that fails for any reason, still produce a working APK (smali only)
+      - name: Fallback build without jadx
+        if: steps.full.outcome == 'failure'
+        run: |
+          echo "::warning::jadx build failed, building the smali-only fallback"
+          gradle assembleDebug --stacktrace -Pjadx=false
+
       - name: Name the APK
         run: cp app/build/outputs/apk/debug/app-debug.apk SourcePeek-${{ github.ref_name }}.apk
       - name: Upload APK artifact
