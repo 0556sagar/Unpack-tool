@@ -56,8 +56,7 @@
             </intent-filter>
         </activity>
 
-        <activity android:name=".ExplorerActivity" android:exported="false" />
-        <activity android:name=".DexListActivity" android:exported="false" />
+        <activity android:name=".ProjectActivity" android:exported="false" />
         <activity android:name=".ViewerActivity" android:exported="false" />
         <activity android:name=".AppsActivity" android:exported="false" />
     </application>
