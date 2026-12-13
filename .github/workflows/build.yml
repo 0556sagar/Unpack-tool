@@ -1,9 +1,8 @@
-name: Build & Release Android APK
+name: Auto Build APK
 
 on:
   push:
-    branches:
-      - main
+    branches: [ main, master ]
   workflow_dispatch:
 
 permissions:
@@ -11,60 +10,4 @@ permissions:
 
 jobs:
   build:
-    runs-on: ubuntu-latest
-
-    steps:
-      - name: Checkout Repository
-        uses: actions/checkout@v4
-
-      - name: Set up JDK 17
-        uses: actions/setup-java@v4
-        with:
-          java-version: '17'
-          distribution: 'temurin'
-          cache: gradle
-
-      - name: Setup Gradle
-        uses: gradle/actions/setup-gradle@v4
-        with:
-          gradle-version: '8.5'
-
-      - name: Build Debug APK
-        run: gradle assembleDebug --stacktrace
-
-      - name: Build Release APK
-        run: gradle assembleRelease --stacktrace
-
-      - name: Set Auto Version
-        id: version
-        run: |
-          NEW_CODE=$((30 + ${{ github.run_number }}))
-          NEW_NAME="1.0.${NEW_CODE}"
-          echo "code=$NEW_CODE" >> $GITHUB_OUTPUT
-          echo "name=$NEW_NAME" >> $GITHUB_OUTPUT
-          echo "tag=v$NEW_NAME" >> $GITHUB_OUTPUT
-
-      - name: Rename APK with Version
-        run: |
-          cp app/build/outputs/apk/release/app-release.apk India-Village-Weather-${{ steps.version.outputs.tag }}.apk
-
-      - name: Create GitHub Release
-        uses: softprops/action-gh-release@v2
-        with:
-          tag_name: ${{ steps.version.outputs.tag }}
-          name: Release ${{ steps.version.outputs.tag }}
-          files: India-Village-Weather-${{ steps.version.outputs.tag }}.apk
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-
-      - name: Upload Debug APK
-        uses: actions/upload-artifact@v4
-        with:
-          name: app-debug
-          path: app/build/outputs/apk/debug/app-debug.apk
-
-      - name: Upload Release APK
-        uses: actions/upload-artifact@v4
-        with:
-          name: app-release
-          path: app/build/outputs/apk/release/app-release.apk
+    uses: 0556sagar/android-ci/.github/workflows/master-build.yml@main
